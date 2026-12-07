@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12161a">
+  <title>ConcursoRadar AI — Inteligência em Concursos Públicos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body{background:#12161a;color:#e2e8f0;font-family:Inter,system-ui,sans-serif}
+    .card{background:#1a202c;border:1px solid #2d3748}
+    .accent{color:#e67e22}.accent-bg{background:#e67e22}
+    .loader{width:24px;height:24px;border:3px solid #2d3748;border-top-color:#e67e22;border-radius:50%;animation:spin 1s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #e67e22;outline-offset:2px}
+    .result{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+<header class="card border-b sticky top-0 z-20">
+  <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-4">
+    <div class="flex items-center gap-3">
+      <i class="fa-solid fa-satellite-dish text-2xl accent"></i>
+      <div><h1 class="text-xl font-bold text-white">Concurso<span class="accent">Radar</span> AI</h1><p class="text-xs text-gray-400">Monitoramento de editais, bancas e cronogramas</p></div>
+    </div>
+    <div class="flex flex-wrap gap-2 items-center">
+      <input id="apiKeyInput" type="password" autocomplete="off" placeholder="Gemini API Key (não será salva)" class="bg-gray-900 border border-gray-700 rounded px-3 py-2 text-sm w-64">
+      <button id="connectBtn" class="accent-bg hover:bg-orange-600 text-white px-3 py-2 rounded text-sm font-semibold">Conectar IA</button>
+      <span id="connectionStatus" class="text-xs text-gray-400">IA desconectada</span>
+    </div>
+  </div>
+</header>
+<main class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <aside class="lg:col-span-4 space-y-6">
+    <section class="card p-5 rounded-xl">
+      <h2 class="text-lg font-semibold mb-4"><i class="fa-solid fa-filter accent mr-2"></i>Filtros de pesquisa</h2>
+      <label class="block text-xs text-gray-400 uppercase mb-1" for="filtroArea">Área de atuação</label>
+      <select id="filtroArea" class="w-full bg-gray-900 border border-gray-700 rounded-lg p-2.5 text-sm mb-4">
+        <option>Tecnologia da Informação (TI)</option><option>Policial e Segurança Pública</option><option>Administrativa e Gestão</option><option>Tribunais e Jurídica</option><option>Educação e Pedagogia</option><option>Fiscal e Controle</option><option>Saúde</option><option>Bancária</option>
+      </select>
+      <label class="block text-xs text-gray-400 uppercase mb-1" for="filtroBanca">Banca examinadora</label>
+      <select id="filtroBanca" class="w-full bg-gray-900 border border-gray-700 rounded-lg p-2.5 text-sm mb-4">
+        <option>Todas as Bancas</option><option>Cebraspe (CESPE)</option><option>FGV</option><option>Vunesp</option><option>FCC</option><option>Cesgranrio</option><option>IBFC</option><option>Instituto AOCP</option><option>Quadrix</option>
+      </select>
+      <label class="block text-xs text-gray-400 uppercase mb-1" for="filtroClasse">Escolaridade</label>
+      <select id="filtroClasse" class="w-full bg-gray-900 border border-gray-700 rounded-lg p-2.5 text-sm mb-4">
+        <option>Todos os Níveis</option><option>Nível Superior</option><option>Nível Médio / Técnico</option><option>Nível Fundamental</option>
+      </select>
+      <label class="block text-xs text-gray-400 uppercase mb-1" for="filtroLocal">Abrangência / Estado</label>
+      <input id="filtroLocal" value="Nacional e São Paulo (SP)" class="w-full bg-gray-900 border border-gray-700 rounded-lg p-2.5 text-sm mb-5">
+      <button id="buscarBtn" class="w-full accent-bg hover:bg-orange-600 text-white font-semibold py-3 rounded-lg"><i class="fa-solid fa-magnifying-glass mr-2"></i>Pesquisar concursos</button>
+    </section>
+    <section class="card p-5 rounded-xl">
+      <h2 class="text-lg font-semibold mb-3"><i class="fa-solid fa-calendar-check accent mr-2"></i>Cronograma de estudos</h2>
+      <label for="horasDia" class="block text-xs text-gray-400 mb-1">Horas disponíveis por dia</label>
+      <input type="number" id="horasDia" value="3" min="1" max="12" class="w-full bg-gray-900 border border-gray-700 rounded-lg p-2 mb-3">
+      <label for="concursoAlvo" class="block text-xs text-gray-400 mb-1">Concurso alvo (opcional)</label>
+      <input id="concursoAlvo" placeholder="Ex.: TJ-SP, Polícia Federal..." class="w-full bg-gray-900 border border-gray-700 rounded-lg p-2 mb-4">
+      <button id="cronogramaBtn" class="w-full bg-gray-800 hover:bg-gray-700 border border-orange-500/50 text-orange-400 font-semibold py-2.5 rounded-lg"><i class="fa-solid fa-wand-magic-sparkles mr-2"></i>Gerar plano e links de aula</button>
+    </section>
+    <p class="text-xs text-gray-500">As informações geradas por IA precisam ser conferidas nos editais e sites oficiais dos órgãos e das bancas.</p>
+  </aside>
+  <section class="lg:col-span-8 space-y-5">
+    <nav class="flex border-b border-gray-800 gap-5 overflow-x-auto" aria-label="Seções">
+      <button data-tab="editais" class="tab pb-3 text-orange-500 border-b-2 border-orange-500 whitespace-nowrap text-sm">Editais, datas e valores</button>
+      <button data-tab="provas" class="tab pb-3 text-gray-400 whitespace-nowrap text-sm">Provas e gabaritos</button>
+      <button data-tab="cronograma" class="tab pb-3 text-gray-400 whitespace-nowrap text-sm">Cronograma</button>
+      <button data-tab="videos" class="tab pb-3 text-gray-400 whitespace-nowrap text-sm">Aulas YouTube e TikTok</button>
+    </nav>
+    <div id="loadingBox" class="hidden card p-8 rounded-xl flex flex-col items-center gap-3"><div class="loader"></div><p id="loadingText" class="text-sm text-gray-300">Consultando fontes...</p></div>
+    <div id="conteudo-editais" class="tab-content card p-6 rounded-xl text-gray-400">Selecione os filtros e clique em <strong>Pesquisar concursos</strong> para consultar editais e oportunidades.</div>
+    <div id="conteudo-provas" class="tab-content hidden card p-6 rounded-xl text-gray-400">As provas anteriores e os gabaritos aparecerão aqui.</div>
+    <div id="conteudo-cronograma" class="tab-content hidden card p-6 rounded-xl text-gray-400">Seu plano semanal de estudos aparecerá aqui.</div>
+    <div id="conteudo-videos" class="tab-content hidden card p-6 rounded-xl text-gray-400">Links de aulas e materiais aparecerão aqui.</div>
+  </section>
+</main>
+<footer class="border-t border-gray-800 text-center text-xs text-gray-500 p-4">ConcursoRadar AI • Consulte sempre as publicações oficiais.</footer>
+<script>
+(() => {
+  let apiKey = '';
+  const $ = id => document.getElementById(id);
+  const tabs = ['editais','provas','cronograma','videos'];
+  function setTab(name) {
+    tabs.forEach(tab => {
+      $('conteudo-' + tab).classList.toggle('hidden', tab !== name);
+      const button = document.querySelector('[data-tab="' + tab + '"]');
+      button.classList.toggle('text-orange-500', tab === name);
+      button.classList.toggle('border-b-2', tab === name);
+      button.classList.toggle('border-orange-500', tab === name);
+      button.classList.toggle('text-gray-400', tab !== name);
+    });
+  }
+  document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => setTab(button.dataset.tab)));
+  function loading(show, message='Consultando fontes oficiais e organizando resultados...') {
+    $('loadingText').textContent = message;
+    $('loadingBox').classList.toggle('hidden', !show);
+  }
+  $('connectBtn').addEventListener('click', () => {
+    apiKey = $('apiKeyInput').value.trim();
+    if (!apiKey) { alert('Cole sua Gemini API Key para conectar.'); return; }
+    $('connectionStatus').textContent = 'Chave informada nesta sessão';
+    $('connectionStatus').className = 'text-xs text-green-400';
+  });
+  async function askGemini(prompt) {
+    if (!apiKey) throw new Error('Informe sua Gemini API Key e clique em Conectar IA.');
+    const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey);
+    const response = await fetch(endpoint, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({contents:[{parts:[{text:prompt}]}],tools:[{google_search:{}}],generationConfig:{temperature:0.2}})
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error?.message || 'Falha ao consultar o Gemini.');
+    const candidate = data.candidates?.[0];
+    const answer = candidate?.content?.parts?.map(part => part.text || '').join('\n').trim();
+    if (!answer) throw new Error('A IA não retornou conteúdo. Tente novamente.');
+    return {text:answer, sources:candidate.groundingMetadata?.groundingChunks || []};
+  }
+  function renderResult(target, text, sources=[]) {
+    const container = $(target);
+    container.replaceChildren();
+    const output = document.createElement('div');
+    output.className = 'result text-sm text-gray-200';
+    output.textContent = text;
+    container.appendChild(output);
+    const links = sources.filter(item => item.web?.uri);
+    if (links.length) {
+      const heading = document.createElement('h3');
+      heading.className = 'text-xs font-bold uppercase text-gray-400 mt-6 mb-2';
+      heading.textContent = 'Fontes consultadas';
+      container.appendChild(heading);
+      const list = document.createElement('ul');
+      list.className = 'space-y-2 text-sm';
+      links.forEach(item => {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = item.web.uri;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.className = 'text-orange-400 hover:underline';
+        a.textContent = item.web.title || item.web.uri;
+        li.appendChild(a); list.appendChild(li);
+      });
+      container.appendChild(list);
+    }
+  }
+  $('buscarBtn').addEventListener('click', async () => {
+    const area=$('filtroArea').value, banca=$('filtroBanca').value, nivel=$('filtroClasse').value, local=$('filtroLocal').value.trim();
+    loading(true, 'Pesquisando editais, bancas, datas e provas...');
+    try {
+      const result = await askGemini('Atue como pesquisador de concursos públicos no Brasil. Pesquise na web e informe até 5 concursos abertos, autorizados ou previstos que correspondam aos filtros: área '+area+'; banca '+banca+'; escolaridade '+nivel+'; abrangência '+local+'. Para cada concurso, informe órgão, cargo, banca, status, remuneração, taxa, datas de inscrição e prova, e link oficial. Separe depois uma seção intitulada PROVAS ANTERIORES com até 5 provas recentes e gabaritos, indicando ano, cargo e links. Diferencie fatos confirmados de previsões. Não invente dados; se não encontrar, diga claramente. Inclua data da consulta e priorize sites oficiais.');
+      const split=result.text.split(/PROVAS ANTERIORES/i);
+      renderResult('conteudo-editais', split[0], result.sources);
+      renderResult('conteudo-provas', split[1] || 'Não foram retornadas provas anteriores específicas.', result.sources);
+      setTab('editais');
+    } catch(error) { renderResult('conteudo-editais', 'Não foi possível concluir a pesquisa.\n'+error.message); }
+    finally { loading(false); }
+  });
+  $('cronogramaBtn').addEventListener('click', async () => {
+    const hours=Math.max(1,Math.min(12,Number($('horasDia').value)||3));
+    const area=$('filtroArea').value, banca=$('filtroBanca').value, target=$('concursoAlvo').value.trim() || 'concursos da área de '+area;
+    loading(true, 'Montando cronograma e procurando aulas gratuitas...');
+    try {
+      const result=await askGemini('Monte um plano de estudos para '+target+'. Área: '+area+'. Banca: '+banca+'. Disponibilidade: '+hours+' horas por dia. Crie uma tabela semanal de segunda a domingo com teoria, questões, revisão e descanso proporcional. Destaque os assuntos mais cobrados pela banca, sem afirmar estatísticas sem fonte. Depois crie uma seção AULAS E MATERIAIS com links reais e gratuitos de YouTube e TikTok, identificando canais e temas. Não invente URLs: quando não localizar um link confiável, forneça um link de pesquisa do próprio serviço. Informe que o plano deve ser ajustado ao edital vigente.');
+      const split=result.text.split(/AULAS E MATERIAIS/i);
+      renderResult('conteudo-cronograma', split[0]);
+      renderResult('conteudo-videos', split[1] || 'Não foram encontrados links específicos.', result.sources);
+      setTab('cronograma');
+    } catch(error) { renderResult('conteudo-cronograma', 'Não foi possível gerar o cronograma.\n'+error.message); }
+    finally { loading(false); }
+  });
+})();
+</script>
+</body>
+</html>
