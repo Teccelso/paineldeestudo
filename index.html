@@ -8,8 +8,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
-    body{background:#12161a;color:#e2e8f0;font-family:Inter,system-ui,sans-serif}
-    .card{background:#1a202c;border:1px solid #2d3748}
+    html{color-scheme:dark}body{background:#0b0f14;color:#e2e8f0;font-family:Inter,system-ui,sans-serif}select,input{color-scheme:dark}select option,select optgroup{background:#111827;color:#e5e7eb}input::placeholder{color:#8792a2}
+    .card{background:#151b24;border:1px solid #303b4b}
     .accent{color:#e67e22}.accent-bg{background:#e67e22}
     .loader{width:24px;height:24px;border:3px solid #2d3748;border-top-color:#e67e22;border-radius:50%;animation:spin 1s linear infinite}
     @keyframes spin{to{transform:rotate(360deg)}}
@@ -40,8 +40,17 @@
         <option>Tecnologia da Informação (TI)</option><option>Policial e Segurança Pública</option><option>Administrativa e Gestão</option><option>Tribunais e Jurídica</option><option>Educação e Pedagogia</option><option>Fiscal e Controle</option><option>Saúde</option><option>Bancária</option>
       </select>
       <label class="block text-xs text-gray-400 uppercase mb-1" for="filtroBanca">Banca examinadora</label>
-      <select id="filtroBanca" class="w-full bg-gray-900 border border-gray-700 rounded-lg p-2.5 text-sm mb-4">
-        <option>Todas as Bancas</option><option>Cebraspe (CESPE)</option><option>FGV</option><option>Vunesp</option><option>FCC</option><option>Cesgranrio</option><option>IBFC</option><option>Instituto AOCP</option><option>Quadrix</option>
+      <select id="filtroBanca" class="w-full bg-gray-900 text-gray-100 border border-gray-700 rounded-lg p-2.5 text-sm mb-4">
+        <option value="Todas as bancas do Brasil">Todas as bancas do Brasil</option>
+        <optgroup label="Principais bancas nacionais">
+          <option>Cebraspe (CESPE)</option><option>Fundação Getulio Vargas (FGV)</option><option>Fundação Carlos Chagas (FCC)</option><option>Fundação Vunesp</option><option>Fundação Cesgranrio</option><option>Instituto Brasileiro de Formação e Capacitação (IBFC)</option><option>Instituto AOCP</option><option>Instituto Quadrix</option><option>Instituto Consulplan</option><option>IDECAN</option><option>Instituto ACCESS</option><option>IADES</option><option>Instituto Selecon</option><option>IBADE</option><option>Instituto Legatus</option><option>Instituto Verbena (UFG)</option><option>Fundep</option><option>Fumarc</option><option>Fundação La Salle</option><option>Fundatec</option><option>FEPESE</option><option>IESES</option><option>Instituto Mais</option><option>Avança SP</option><option>Nosso Rumo</option><option>Instituto Brasileiro de Gestão e Pesquisa (IBGP)</option>
+        </optgroup>
+        <optgroup label="Bancas regionais e municipais">
+          <option>Objetiva Concursos</option><option>Legalle Concursos</option><option>Instituto de Desenvolvimento Educacional (IDECAN)</option><option>Instituto de Desenvolvimento Institucional Brasileiro (IDIB)</option><option>Instituto Darwin</option><option>IDCAP</option><option>Instituto UniFil</option><option>FAFIPA</option><option>FAU</option><option>UNIOESTE</option><option>NC-UFPR</option><option>Comperve (UFRN)</option><option>COPS-UEL</option><option>CEV-UECE</option><option>COTEC/Fadenor</option><option>Instituto de Apoio à Universidade de Pernambuco (IAUPE)</option><option>Instituto de Pesquisa, Gestão e Tecnologia (IPGT)</option><option>Instituto Consulplan</option><option>Instituto de Seleção e Tecnologia (ISET)</option><option>Instituto Brasileiro de Administração Municipal (IBAM)</option><option>Instituto de Educação e Desenvolvimento Social Nosso Rumo</option><option>RBO Assessoria</option><option>SHDias</option><option>Publiconsult</option><option>CONSESP</option><option>OMNI Concursos</option><option>ABC Concursos</option><option>Aplicativa Serviços</option><option>Exatus</option><option>MS Concursos</option><option>Instituto Machado de Assis</option><option>ADM&TEC</option><option>Instituto JK</option><option>Instituto Tupy</option><option>Instituto Brasileiro de Apoio e Desenvolvimento Executivo (IBADE)</option><option>Instituto de Avaliação Nacional (IAN)</option><option>Fundação de Apoio à Educação e Desenvolvimento Tecnológico (Cefet/Minas)</option><option>Comissão Permanente de Vestibular (COPEVE)</option><option>Comissão Permanente do Vestibular (COPERVE)</option>
+        </optgroup>
+        <optgroup label="Seleções e avaliações públicas">
+          <option>INEP (Enem e avaliações nacionais)</option><option>Escola de Sargentos das Armas (ESA)</option><option>Fundação de Estudos e Pesquisas Socioeconômicos (FEPESE)</option><option>Comissão de Processos Seletivos da UnB (Cebraspe)</option><option>Comissão Permanente para os Vestibulares (Comvest/Unicamp)</option>
+        </optgroup>
       </select>
       <label class="block text-xs text-gray-400 uppercase mb-1" for="filtroClasse">Escolaridade</label>
       <select id="filtroClasse" class="w-full bg-gray-900 border border-gray-700 rounded-lg p-2.5 text-sm mb-4">
@@ -149,7 +158,7 @@
     const area=$('filtroArea').value, banca=$('filtroBanca').value, nivel=$('filtroClasse').value, local=$('filtroLocal').value.trim();
     loading(true, 'Pesquisando editais, bancas, datas e provas...');
     try {
-      const result = await askGemini('Atue como pesquisador de concursos públicos no Brasil. Pesquise na web e informe até 5 concursos abertos, autorizados ou previstos que correspondam aos filtros: área '+area+'; banca '+banca+'; escolaridade '+nivel+'; abrangência '+local+'. Para cada concurso, informe órgão, cargo, banca, status, remuneração, taxa, datas de inscrição e prova, e link oficial. Separe depois uma seção intitulada PROVAS ANTERIORES com até 5 provas recentes e gabaritos, indicando ano, cargo e links. Diferencie fatos confirmados de previsões. Não invente dados; se não encontrar, diga claramente. Inclua data da consulta e priorize sites oficiais.');
+      const result = await askGemini('Atue como pesquisador nacional de concursos públicos no Brasil, cobrindo as cinco regiões e todos os estados. Considere bancas nacionais, estaduais, municipais, universitárias e institutos regionais de todo o país. Pesquise na web e informe até 5 concursos abertos, autorizados ou previstos que correspondam aos filtros: área '+area+'; banca selecionada '+banca+'; escolaridade '+nivel+'; abrangência '+local+'. Se a opção for Todas as bancas do Brasil, não restrinja a pesquisa às bancas mais conhecidas: procure também organizadoras regionais e municipais. Se a banca escolhida não tiver concursos relevantes no momento, informe isso sem substituir silenciosamente por outra banca. Para cada concurso, informe órgão, cargo, banca, status, remuneração, taxa, datas de inscrição e prova, e link oficial. Separe depois uma seção intitulada PROVAS ANTERIORES com até 5 provas recentes e gabaritos, indicando ano, cargo e links. Diferencie fatos confirmados de previsões. Não invente dados; se não encontrar, diga claramente. Inclua data da consulta e priorize sites oficiais.');
       const split=result.text.split(/PROVAS ANTERIORES/i);
       renderResult('conteudo-editais', split[0], result.sources);
       renderResult('conteudo-provas', split[1] || 'Não foram retornadas provas anteriores específicas.', result.sources);
