@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Study data is kept in browser localStorage (key painel-concurso-v1) for now; why: single-user tool with no accounts yet.
